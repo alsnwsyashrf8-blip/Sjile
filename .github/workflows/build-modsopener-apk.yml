@@ -1,0 +1,45 @@
+name: Build Mods Opener APK
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'modsopener/**'
+      - '.github/workflows/build-modsopener-apk.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: modsopener
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check app file
+        run: test -f index.html || (echo "modsopener/index.html is missing" && exit 1)
+      - name: Copy app into assets
+        run: mkdir -p app/src/main/assets && cp index.html app/src/main/assets/index.html
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: 'platforms;android-34 build-tools;34.0.0'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - name: Build debug APK
+        run: gradle assembleDebug --no-daemon
+      - name: Rename APK
+        run: cp app/build/outputs/apk/debug/app-debug.apk ModsOpener.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: modsopener-apk
+          path: modsopener/ModsOpener.apk
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: modsopener-build-${{ github.run_number }}
+          name: Mods Opener build ${{ github.run_number }}
+          files: modsopener/ModsOpener.apk

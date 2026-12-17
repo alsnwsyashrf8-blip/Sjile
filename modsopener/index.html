@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>فاتح المودات</title>
+<style>
+  :root {
+    --bg: #0a0f0c;
+    --card: rgba(255,255,255,.06);
+    --line: rgba(255,255,255,.12);
+    --text: #eef6ef;
+    --dim: #93a597;
+    --g1: #4fd36b;
+    --g2: #1f9d4a;
+    --red: #ff6b6b;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; overflow: hidden; }
+  button { font: inherit; color: inherit; border: 0; background: none; padding: 0; cursor: pointer; }
+  svg { display: block; }
+
+  /* animated background */
+  .bg { position: fixed; inset: 0; z-index: 0; overflow: hidden; }
+  .blob { position: absolute; border-radius: 50%; filter: blur(70px); opacity: .5; }
+  .b1 { width: 320px; height: 320px; background: #1f9d4a; top: -90px; right: -80px; animation: float1 14s ease-in-out infinite; }
+  .b2 { width: 280px; height: 280px; background: #14604a; bottom: -80px; left: -70px; animation: float2 18s ease-in-out infinite; }
+  .b3 { width: 200px; height: 200px; background: #6b4a2b; top: 45%; left: 30%; opacity: .25; animation: float3 22s ease-in-out infinite; }
+  @keyframes float1 { 50% { transform: translate(-60px, 90px) scale(1.15); } }
+  @keyframes float2 { 50% { transform: translate(80px, -70px) scale(1.2); } }
+  @keyframes float3 { 50% { transform: translate(-70px, -50px) scale(.8); } }
+  .grid { position: absolute; inset: 0;
+    background-image: linear-gradient(rgba(255,255,255,.03) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.03) 1px, transparent 1px);
+    background-size: 32px 32px; mask-image: radial-gradient(circle at 50% 30%, #000, transparent 75%); }
+
+  .app { position: relative; z-index: 1; height: 100%; display: flex; flex-direction: column;
+    padding: max(18px, env(safe-area-inset-top)) 18px max(18px, env(safe-area-inset-bottom)); }
+
+  header { display: flex; align-items: center; justify-content: space-between; animation: drop .7s cubic-bezier(.2,.9,.3,1.2) both; }
+  .brand { display: flex; align-items: center; gap: 12px; }
+  .logo { width: 46px; height: 46px; border-radius: 14px; background: linear-gradient(145deg, var(--g1), var(--g2));
+    display: grid; place-items: center; box-shadow: 0 8px 24px rgba(79,211,107,.35); animation: pulse 3s ease-in-out infinite; }
+  @keyframes pulse { 50% { box-shadow: 0 8px 36px rgba(79,211,107,.6); transform: translateY(-2px); } }
+  h1 { font-size: 20px; margin: 0; }
+  .sub { font-size: 12.5px; color: var(--dim); margin-top: 2px; display: flex; align-items: center; gap: 6px; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--red); }
+  .dot.on { background: var(--g1); box-shadow: 0 0 0 0 rgba(79,211,107,.7); animation: ping 2s infinite; }
+  @keyframes ping { 70% { box-shadow: 0 0 0 8px rgba(79,211,107,0); } 100% { box-shadow: 0 0 0 0 rgba(79,211,107,0); } }
+  @keyframes drop { from { opacity: 0; transform: translateY(-24px); } }
+  @keyframes rise { from { opacity: 0; transform: translateY(28px) scale(.97); } }
+
+  .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 20px 0 14px; }
+  .btn { position: relative; overflow: hidden; border-radius: 18px; padding: 16px 12px; display: flex; flex-direction: column;
+    align-items: center; gap: 8px; font-weight: 600; font-size: 15px; transition: transform .15s ease; animation: rise .7s .15s cubic-bezier(.2,.9,.3,1.1) both; }
+  .btn:active { transform: scale(.95); }
+  .btn.add { background: linear-gradient(145deg, var(--g1), var(--g2)); color: #05230f; box-shadow: 0 10px 28px rgba(79,211,107,.3); }
+  .btn.play { background: var(--card); border: 1px solid var(--line); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); animation-delay: .25s; }
+  .ripple { position: absolute; border-radius: 50%; background: rgba(255,255,255,.4); transform: scale(0); animation: rip .6s ease-out forwards; pointer-events: none; }
+  @keyframes rip { to { transform: scale(3); opacity: 0; } }
+
+  .search { position: relative; animation: rise .7s .3s both; }
+  .search input { width: 100%; padding: 13px 44px 13px 14px; border-radius: 14px; border: 1px solid var(--line);
+    background: var(--card); color: var(--text); font: inherit; font-size: 15px; outline: none; transition: border-color .2s, box-shadow .2s; }
+  .search input:focus { border-color: var(--g1); box-shadow: 0 0 0 3px rgba(79,211,107,.2); }
+  .search svg { position: absolute; right: 14px; top: 50%; transform: translateY(-50%); color: var(--dim); }
+
+  .head { display: flex; justify-content: space-between; align-items: center; margin: 18px 4px 10px; font-size: 14px; color: var(--dim); animation: rise .7s .35s both; }
+  #count { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 2px 10px; color: var(--text); transition: transform .3s; }
+  #count.bump { transform: scale(1.3); }
+
+  .list { flex: 1; overflow-y: auto; padding-bottom: 6px; scrollbar-width: none; }
+  .list::-webkit-scrollbar { display: none; }
+  .item { display: flex; align-items: center; gap: 12px; padding: 12px; margin-bottom: 10px; border-radius: 18px;
+    background: var(--card); border: 1px solid var(--line); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+    animation: rise .55s cubic-bezier(.2,.9,.3,1.1) both; transition: transform .2s, opacity .3s, max-height .35s, margin .35s, padding .35s; max-height: 120px; }
+  .item.out { transform: translateX(-60px); opacity: 0; max-height: 0; margin-bottom: 0; padding-top: 0; padding-bottom: 0; overflow: hidden; }
+  .ico { width: 46px; height: 46px; border-radius: 14px; display: grid; place-items: center; flex: none; }
+  .t-mcaddon { background: rgba(79,211,107,.18); color: var(--g1); }
+  .t-mcpack { background: rgba(90,170,255,.18); color: #6db8ff; }
+  .t-mcworld { background: rgba(255,190,80,.18); color: #ffbe50; }
+  .t-mctemplate { background: rgba(200,130,255,.18); color: #c882ff; }
+  .info { flex: 1; min-width: 0; }
+  .name { font-size: 15px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; direction: ltr; text-align: right; }
+  .meta { font-size: 12px; color: var(--dim); margin-top: 4px; display: flex; gap: 8px; align-items: center; }
+  .tag { padding: 1px 8px; border-radius: 8px; font-size: 11px; background: rgba(255,255,255,.08); direction: ltr; }
+  .open { padding: 10px 16px; border-radius: 12px; background: linear-gradient(145deg, var(--g1), var(--g2)); color: #05230f; font-weight: 700; font-size: 14px; position: relative; overflow: hidden; transition: transform .15s; }
+  .open:active { transform: scale(.92); }
+  .del { width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center; color: var(--dim); transition: color .2s, background .2s, transform .15s; }
+  .del:active { color: var(--red); background: rgba(255,107,107,.15); transform: scale(.9); }
+
+  .empty { text-align: center; margin-top: 8vh; color: var(--dim); animation: rise .8s .4s both; }
+  .empty .box { width: 96px; height: 96px; margin: 0 auto 16px; border-radius: 28px; display: grid; place-items: center;
+    background: var(--card); border: 1px dashed var(--line); animation: bob 3s ease-in-out infinite; }
+  @keyframes bob { 50% { transform: translateY(-10px) rotate(3deg); } }
+  .empty p { margin: 4px 0; font-size: 14.5px; line-height: 1.7; }
+
+  #toast { position: fixed; left: 50%; bottom: max(28px, env(safe-area-inset-bottom)); transform: translate(-50%, 90px); z-index: 5;
+    background: rgba(20,28,22,.95); border: 1px solid var(--line); padding: 12px 20px; border-radius: 16px; font-size: 14px;
+    transition: transform .45s cubic-bezier(.2,.9,.3,1.2), opacity .3s; opacity: 0; max-width: 88vw; text-align: center; }
+  #toast.show { transform: translate(-50%, 0); opacity: 1; }
+</style>
+</head>
+<body>
+<div class="bg"><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div><div class="grid"></div></div>
+
+<div class="app">
+  <header>
+    <div class="brand">
+      <div class="logo">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#05230f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/></svg>
+      </div>
+      <div>
+        <h1>فاتح المودات</h1>
+        <div class="sub"><span class="dot" id="dot"></span><span id="status">جاري الفحص</span></div>
+      </div>
+    </div>
+  </header>
+
+  <div class="actions">
+    <button class="btn add" id="add">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+      إضافة مود
+    </button>
+    <button class="btn play" id="play">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+      تشغيل ماينكرافت
+    </button>
+  </div>
+
+  <div class="search">
+    <input id="q" type="search" placeholder="ابحث في المودات">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+  </div>
+
+  <div class="head"><span>مكتبتك</span><span id="count">0</span></div>
+  <div class="list" id="list"></div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+(function () {
+  var B = window.AndroidBridge;
+  var demo = false;
+  if (!B) { // browser preview
+    demo = true;
+    var store = [
+      { name: 'Dragon-Pack.mcaddon', size: 4823011, time: Date.now() },
+      { name: 'Realistic-Textures.mcpack', size: 18311220, time: Date.now() - 3600e3 },
+      { name: 'Skyblock-Map.mcworld', size: 9120330, time: Date.now() - 86400e3 }
+    ];
+    B = {
+      list: function () { return JSON.stringify(store); },
+      pick: function () { store.unshift({ name: 'New-Mod.mcaddon', size: 123456, time: Date.now() }); setTimeout(function () { window.__added(1); }, 200); },
+      installed: function () { return true; },
+      launch: function () { return 'ok'; },
+      open: function () { return 'ok'; },
+      remove: function (n) { store = store.filter(function (x) { return x.name !== n; }); return true; }
+    };
+  }
+
+  var $ = function (id) { return document.getElementById(id); };
+  var listEl = $('list'), q = $('q'), items = [];
+
+  var ICONS = {
+    mcaddon: '<path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/>',
+    mcpack: '<rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 8h8M8 12h8M8 16h5"/>',
+    mcworld: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>',
+    mctemplate: '<rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M9 10v10"/>'
+  };
+
+  function ext(n) { var m = /\.(mcaddon|mcpack|mcworld|mctemplate)$/i.exec(n); return m ? m[1].toLowerCase() : 'mcaddon'; }
+  function size(b) { return b > 1048576 ? (b / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(b / 1024)) + ' KB'; }
+
+  function toast(t) {
+    var el = $('toast'); el.textContent = t; el.classList.add('show');
+    clearTimeout(toast.h); toast.h = setTimeout(function () { el.classList.remove('show'); }, 2600);
+  }
+
+  function ripple(e, el) {
+    var r = el.getBoundingClientRect(), s = Math.max(r.width, r.height), d = document.createElement('span');
+    d.className = 'ripple'; d.style.width = d.style.height = s + 'px';
+    d.style.left = (e.clientX - r.left - s / 2) + 'px'; d.style.top = (e.clientY - r.top - s / 2) + 'px';
+    el.appendChild(d); setTimeout(function () { d.remove(); }, 650);
+  }
+  document.addEventListener('pointerdown', function (e) {
+    var b = e.target.closest('.btn, .open'); if (b) ripple(e, b);
+  });
+
+  function status() {
+    var ok = B.installed();
+    $('dot').className = 'dot' + (ok ? ' on' : '');
+    $('status').textContent = ok ? 'ماينكرافت مثبتة' : 'ماينكرافت غير مثبتة';
+  }
+
+  function render(animate) {
+    var term = q.value.trim().toLowerCase();
+    var shown = items.filter(function (i) { return i.name.toLowerCase().indexOf(term) !== -1; });
+    var c = $('count');
+    if (c.textContent != items.length) { c.classList.add('bump'); setTimeout(function () { c.classList.remove('bump'); }, 300); }
+    c.textContent = items.length;
+    listEl.innerHTML = '';
+    if (!shown.length) {
+      listEl.innerHTML = '<div class="empty"><div class="box"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">' + ICONS.mcaddon + '</svg></div>' +
+        (items.length ? '<p>لا توجد نتائج</p>' : '<p>لا توجد مودات بعد</p><p>اضغط إضافة مود واختر ملف .mcaddon أو .mcpack</p>') + '</div>';
+      return;
+    }
+    shown.forEach(function (it, idx) {
+      var t = ext(it.name), d = document.createElement('div');
+      d.className = 'item'; d.style.animationDelay = (animate ? idx * 70 : 0) + 'ms';
+      d.innerHTML =
+        '<div class="ico t-' + t + '"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + ICONS[t] + '</svg></div>' +
+        '<div class="info"><div class="name"></div><div class="meta"><span class="tag">.' + t + '</span><span dir="ltr">' + size(it.size) + '</span></div></div>' +
+        '<button class="open">فتح</button>' +
+        '<button class="del" aria-label="حذف"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg></button>';
+      d.querySelector('.name').textContent = it.name;
+      d.querySelector('.open').onclick = function () { openMod(it.name); };
+      d.querySelector('.del').onclick = function () {
+        d.classList.add('out');
+        setTimeout(function () { B.remove(it.name); load(false); }, 350);
+      };
+      listEl.appendChild(d);
+    });
+  }
+
+  function load(animate) {
+    try { items = JSON.parse(B.list()); } catch (e) { items = []; }
+    status(); render(animate);
+  }
+
+  function openMod(name) {
+    var r = B.open(name);
+    if (r === 'no_minecraft') toast('ماينكرافت غير مثبتة على هذا الجهاز');
+    else if (r === 'ok') toast('جاري الفتح داخل ماينكرافت');
+    else toast('تعذر فتح الملف');
+  }
+
+  $('add').onclick = function () { B.pick(); };
+  $('play').onclick = function () {
+    var r = B.launch();
+    if (r === 'no_minecraft') toast('ماينكرافت غير مثبتة على هذا الجهاز');
+  };
+  q.oninput = function () { render(false); };
+
+  window.__added = function (n) {
+    load(false);
+    if (n > 0) toast(n === 1 ? 'تمت إضافة المود' : 'تمت إضافة ' + n + ' مودات');
+  };
+  window.__openFailed = function () { toast('ماينكرافت لا تقبل هذا الملف'); };
+  window.__refresh = function () { status(); };
+
+  load(true);
+})();
+</script>
+</body>
+</html>
