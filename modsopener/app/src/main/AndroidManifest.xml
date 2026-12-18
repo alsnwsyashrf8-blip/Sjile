@@ -10,7 +10,7 @@
     <application
         android:icon="@mipmap/ic_launcher"
         android:roundIcon="@mipmap/ic_launcher"
-        android:label="فاتح المودات"
+        android:label="مود فولت"
         android:supportsRtl="true"
         android:allowBackup="true"
         android:hardwareAccelerated="true"
