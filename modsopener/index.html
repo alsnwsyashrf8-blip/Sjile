@@ -95,6 +95,55 @@
   @keyframes bob { 50% { transform: translateY(-10px) rotate(3deg); } }
   .empty p { margin: 4px 0; font-size: 14.5px; line-height: 1.7; }
 
+
+  .ico img { width: 100%; height: 100%; object-fit: cover; border-radius: 14px; image-rendering: pixelated; }
+  .t-apk { background: rgba(255,120,90,.18); color: #ff8a6b; }
+  .t-zip { background: rgba(180,190,200,.18); color: #b6c0c9; }
+  .file { font-size: 11.5px; color: var(--dim); direction: ltr; text-align: right; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 3px; }
+  .item { cursor: pointer; }
+
+  .busy { position: fixed; inset: 0; z-index: 8; background: rgba(5,10,7,.7); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+    display: none; align-items: center; justify-content: center; flex-direction: column; gap: 16px; font-size: 15px; }
+  .busy.show { display: flex; animation: fade .3s both; }
+  .spin { width: 44px; height: 44px; border-radius: 50%; border: 4px solid rgba(255,255,255,.15); border-top-color: var(--g1); animation: rot .8s linear infinite; }
+  @keyframes rot { to { transform: rotate(360deg); } }
+  @keyframes fade { from { opacity: 0; } }
+
+  .shade { position: fixed; inset: 0; z-index: 6; background: rgba(0,0,0,.55); opacity: 0; pointer-events: none; transition: opacity .3s; }
+  .shade.show { opacity: 1; pointer-events: auto; }
+  .sheet { position: fixed; left: 0; right: 0; bottom: 0; z-index: 7; max-height: 90%; overflow-y: auto; border-radius: 28px 28px 0 0;
+    background: #0f1712; border-top: 1px solid var(--line); padding: 10px 18px max(22px, env(safe-area-inset-bottom));
+    transform: translateY(100%); transition: transform .5s cubic-bezier(.2,.9,.3,1.05); scrollbar-width: none; }
+  .sheet::-webkit-scrollbar { display: none; }
+  .sheet.show { transform: translateY(0); }
+  .grab { width: 44px; height: 5px; border-radius: 3px; background: rgba(255,255,255,.25); margin: 0 auto 16px; }
+  .top { display: flex; gap: 14px; align-items: center; }
+  .big { width: 84px; height: 84px; border-radius: 22px; flex: none; display: grid; place-items: center; overflow: hidden; }
+  .big img { width: 100%; height: 100%; object-fit: cover; image-rendering: pixelated; }
+  .top h2 { margin: 0; font-size: 20px; line-height: 1.35; }
+  .top .file { font-size: 12px; }
+  .desc { margin: 16px 2px 4px; font-size: 14.5px; line-height: 1.8; color: #cfdcd1; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0; }
+  .chip { padding: 6px 12px; border-radius: 10px; background: var(--card); border: 1px solid var(--line); font-size: 12.5px; }
+  .chip b { color: var(--dim); font-weight: 500; margin-left: 6px; }
+  .sec { margin: 18px 2px 8px; font-size: 13px; color: var(--dim); }
+  .pack { display: flex; gap: 12px; align-items: center; padding: 10px; border-radius: 16px; background: var(--card); border: 1px solid var(--line); margin-bottom: 8px; animation: rise .5s both; }
+  .pack .pi { width: 44px; height: 44px; border-radius: 12px; background: rgba(255,255,255,.07); overflow: hidden; flex: none; }
+  .pack .pi img { width: 100%; height: 100%; object-fit: cover; image-rendering: pixelated; }
+  .pack .pn { font-size: 14px; font-weight: 600; }
+  .pack .pm { font-size: 12px; color: var(--dim); margin-top: 3px; direction: ltr; text-align: right; }
+  .gal { display: flex; gap: 10px; overflow-x: auto; padding-bottom: 6px; scrollbar-width: none; }
+  .gal::-webkit-scrollbar { display: none; }
+  .gal img { height: 150px; border-radius: 14px; border: 1px solid var(--line); flex: none; animation: rise .5s both; }
+  .note { padding: 12px 14px; border-radius: 14px; background: rgba(255,190,80,.12); color: #ffd48a; font-size: 13.5px; line-height: 1.7; margin-top: 14px; }
+  .go { display: block; width: 100%; margin-top: 20px; padding: 16px; border-radius: 16px; font-size: 16px; font-weight: 700; text-align: center;
+    background: linear-gradient(145deg, var(--g1), var(--g2)); color: #05230f; position: relative; overflow: hidden; }
+  .go:active { transform: scale(.97); }
+  .viewer { position: fixed; inset: 0; z-index: 9; background: rgba(0,0,0,.92); display: none; align-items: center; justify-content: center; }
+  .viewer.show { display: flex; animation: fade .25s both; }
+  .viewer img { max-width: 94%; max-height: 90%; border-radius: 12px; animation: zoom .35s cubic-bezier(.2,.9,.3,1.1) both; }
+  @keyframes zoom { from { transform: scale(.85); opacity: 0; } }
+
   #toast { position: fixed; left: 50%; bottom: max(28px, env(safe-area-inset-bottom)); transform: translate(-50%, 90px); z-index: 5;
     background: rgba(20,28,22,.95); border: 1px solid var(--line); padding: 12px 20px; border-radius: 16px; font-size: 14px;
     transition: transform .45s cubic-bezier(.2,.9,.3,1.2), opacity .3s; opacity: 0; max-width: 88vw; text-align: center; }
@@ -137,25 +186,39 @@
   <div class="list" id="list"></div>
 </div>
 
+<div class="busy" id="busy"><div class="spin"></div><div>جاري قراءة المود</div></div>
+<div class="shade" id="shade"></div>
+<div class="sheet" id="sheet"></div>
+<div class="viewer" id="viewer"><img id="vimg" alt=""></div>
 <div id="toast"></div>
 
 <script>
 (function () {
   var B = window.AndroidBridge;
-  var demo = false;
-  if (!B) { // browser preview
-    demo = true;
+  if (!B) { // browser preview with sample data
+    var px = function (c) { var k = document.createElement('canvas'); k.width = k.height = 64; var x = k.getContext('2d'); x.fillStyle = c; x.fillRect(0, 0, 64, 64); x.fillStyle = 'rgba(255,255,255,.25)'; x.fillRect(8, 8, 24, 24); return k.toDataURL(); };
     var store = [
-      { name: 'Dragon-Pack.mcaddon', size: 4823011, time: Date.now() },
-      { name: 'Realistic-Textures.mcpack', size: 18311220, time: Date.now() - 3600e3 },
-      { name: 'Skyblock-Map.mcworld', size: 9120330, time: Date.now() - 86400e3 }
+      { name: 'Dragon-Pack.mcaddon', size: 4823011, time: Date.now(), kind: 'bedrock', title: 'Dragon Rider', sub: '1.2.0', type: 'data', icon: px('#7a2fd1'), packs: 2, images: 3 },
+      { name: 'Realistic-Textures.mcpack', size: 18311220, time: Date.now() - 3600e3, kind: 'bedrock', title: 'Realistic Textures', sub: '2.0.1', type: 'resources', icon: px('#2f8fd1'), packs: 1, images: 2 },
+      { name: 'Super-Mod.apk', size: 31120330, time: Date.now() - 86400e3, kind: 'apk', title: 'Super Mod Launcher', sub: '3.4', type: 'apk', icon: px('#d15a2f'), images: 0 },
+      { name: 'Unknown.mcaddon', size: 1230, time: Date.now() - 96400e3, kind: 'unknown', images: 0 }
     ];
     B = {
       list: function () { return JSON.stringify(store); },
-      pick: function () { store.unshift({ name: 'New-Mod.mcaddon', size: 123456, time: Date.now() }); setTimeout(function () { window.__added(1); }, 200); },
+      pick: function () { setTimeout(function () { window.__added(0); }, 100); },
       installed: function () { return true; },
       launch: function () { return 'ok'; },
       open: function () { return 'ok'; },
+      install: function () { return 'ok'; },
+      detail: function (n) {
+        var it = store.filter(function (x) { return x.name === n; })[0];
+        if (it.kind === 'apk') return JSON.stringify({ kind: 'apk', apk: { label: it.title, package: 'com.example.supermod', version: '3.4', versionCode: 34, minSdk: 24, icon: it.icon }, images: [] });
+        if (it.kind === 'unknown') return JSON.stringify({ kind: 'unknown', packs: [], images: [] });
+        return JSON.stringify({ kind: 'bedrock', packs: [
+          { name: it.title, description: 'يضيف تنانين قابلة للركوب مع قدرات خاصة وأصوات جديدة.', version: it.sub, uuid: 'a1b2c3d4-0000-4000-8000-123456789abc', minEngine: '1.20.0', type: it.type, icon: it.icon, authors: 'StudioX' },
+          { name: it.title + ' Resources', description: '', version: it.sub, uuid: 'f1', minEngine: '1.20.0', type: 'resources', icon: px('#1f9d4a') }
+        ], images: [{ src: px('#3a7bd5'), w: 640, h: 360 }, { src: px('#d53a7b'), w: 640, h: 360 }, { src: px('#3ad57b'), w: 640, h: 360 }] });
+      },
       remove: function (n) { store = store.filter(function (x) { return x.name !== n; }); return true; }
     };
   }
@@ -167,15 +230,21 @@
     mcaddon: '<path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/>',
     mcpack: '<rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 8h8M8 12h8M8 16h5"/>',
     mcworld: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>',
-    mctemplate: '<rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M9 10v10"/>'
+    mctemplate: '<rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M9 10v10"/>',
+    apk: '<rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/>',
+    zip: '<path d="M6 3h8l4 4v14H6z"/><path d="M10 3v6h2M10 12h2M10 15h2"/>'
   };
+  var TYPES = { resources: 'حزمة موارد', data: 'حزمة سلوك', skin_pack: 'حزمة سكنات', world_template: 'قالب عالم',
+    client_data: 'بيانات', world: 'عالم', script: 'سكربت', apk: 'تطبيق APK', interface: 'واجهة' };
 
-  function ext(n) { var m = /\.(mcaddon|mcpack|mcworld|mctemplate)$/i.exec(n); return m ? m[1].toLowerCase() : 'mcaddon'; }
+  function ext(n) { var m = /\.(mcaddon|mcpack|mcworld|mctemplate|apk|zip)$/i.exec(n); return m ? m[1].toLowerCase() : 'mcaddon'; }
   function size(b) { return b > 1048576 ? (b / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(b / 1024)) + ' KB'; }
+  function svg(t, n) { return '<svg width="' + n + '" height="' + n + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + ICONS[t] + '</svg>'; }
+  function esc(t) { var d = document.createElement('div'); d.textContent = t == null ? '' : t; return d.innerHTML; }
 
   function toast(t) {
     var el = $('toast'); el.textContent = t; el.classList.add('show');
-    clearTimeout(toast.h); toast.h = setTimeout(function () { el.classList.remove('show'); }, 2600);
+    clearTimeout(toast.h); toast.h = setTimeout(function () { el.classList.remove('show'); }, 2800);
   }
 
   function ripple(e, el) {
@@ -185,7 +254,7 @@
     el.appendChild(d); setTimeout(function () { d.remove(); }, 650);
   }
   document.addEventListener('pointerdown', function (e) {
-    var b = e.target.closest('.btn, .open'); if (b) ripple(e, b);
+    var b = e.target.closest('.btn, .open, .go'); if (b) ripple(e, b);
   });
 
   function status() {
@@ -194,29 +263,37 @@
     $('status').textContent = ok ? 'ماينكرافت مثبتة' : 'ماينكرافت غير مثبتة';
   }
 
+  function iconBox(it, t) {
+    return it.icon ? '<img alt="" src="' + it.icon + '">' : svg(t, 24);
+  }
+
   function render(animate) {
     var term = q.value.trim().toLowerCase();
-    var shown = items.filter(function (i) { return i.name.toLowerCase().indexOf(term) !== -1; });
+    var shown = items.filter(function (i) { return (i.name + ' ' + (i.title || '')).toLowerCase().indexOf(term) !== -1; });
     var c = $('count');
     if (c.textContent != items.length) { c.classList.add('bump'); setTimeout(function () { c.classList.remove('bump'); }, 300); }
     c.textContent = items.length;
     listEl.innerHTML = '';
     if (!shown.length) {
-      listEl.innerHTML = '<div class="empty"><div class="box"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">' + ICONS.mcaddon + '</svg></div>' +
-        (items.length ? '<p>لا توجد نتائج</p>' : '<p>لا توجد مودات بعد</p><p>اضغط إضافة مود واختر ملف .mcaddon أو .mcpack</p>') + '</div>';
+      listEl.innerHTML = '<div class="empty"><div class="box">' + svg('mcaddon', 40) + '</div>' +
+        (items.length ? '<p>لا توجد نتائج</p>' : '<p>لا توجد مودات بعد</p><p>اضغط إضافة مود واختر ملف مود أو ZIP أو APK</p>') + '</div>';
       return;
     }
     shown.forEach(function (it, idx) {
-      var t = ext(it.name), d = document.createElement('div');
+      var t = ext(it.name), isApk = t === 'apk', d = document.createElement('div');
       d.className = 'item'; d.style.animationDelay = (animate ? idx * 70 : 0) + 'ms';
       d.innerHTML =
-        '<div class="ico t-' + t + '"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + ICONS[t] + '</svg></div>' +
-        '<div class="info"><div class="name"></div><div class="meta"><span class="tag">.' + t + '</span><span dir="ltr">' + size(it.size) + '</span></div></div>' +
-        '<button class="open">فتح</button>' +
-        '<button class="del" aria-label="حذف"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg></button>';
-      d.querySelector('.name').textContent = it.name;
-      d.querySelector('.open').onclick = function () { openMod(it.name); };
-      d.querySelector('.del').onclick = function () {
+        '<div class="ico t-' + t + '">' + iconBox(it, t) + '</div>' +
+        '<div class="info"><div class="name"></div><div class="file"></div><div class="meta"><span class="tag">.' + t + '</span>' +
+        (it.sub ? '<span class="tag" dir="ltr">v' + esc(it.sub) + '</span>' : '') + '<span dir="ltr">' + size(it.size) + '</span></div></div>' +
+        '<button class="open">' + (isApk ? 'تثبيت' : 'فتح') + '</button>' +
+        '<button class="del" aria-label="حذف">' + '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg></button>';
+      d.querySelector('.name').textContent = it.title || it.name;
+      d.querySelector('.file').textContent = it.name;
+      d.onclick = function () { showDetail(it); };
+      d.querySelector('.open').onclick = function (e) { e.stopPropagation(); openMod(it); };
+      d.querySelector('.del').onclick = function (e) {
+        e.stopPropagation();
         d.classList.add('out');
         setTimeout(function () { B.remove(it.name); load(false); }, 350);
       };
@@ -229,11 +306,71 @@
     status(); render(animate);
   }
 
-  function openMod(name) {
-    var r = B.open(name);
+  function openMod(it) {
+    if (ext(it.name) === 'apk') {
+      var r0 = B.install(it.name);
+      if (r0 === 'need_permission') toast('فعّل السماح بالتثبيت من هذا التطبيق ثم اضغط تثبيت مرة أخرى');
+      else if (r0 !== 'ok') toast('تعذر تثبيت الملف');
+      return;
+    }
+    var r = B.open(it.name);
     if (r === 'no_minecraft') toast('ماينكرافت غير مثبتة على هذا الجهاز');
     else if (r === 'ok') toast('جاري الفتح داخل ماينكرافت');
     else toast('تعذر فتح الملف');
+  }
+
+  // ---- detail sheet
+  function hideSheet() { $('sheet').classList.remove('show'); $('shade').classList.remove('show'); }
+  $('shade').onclick = hideSheet;
+  $('viewer').onclick = function () { this.classList.remove('show'); };
+
+  function chip(k, v) { return v ? '<span class="chip"><b>' + k + '</b><span dir="ltr">' + esc(v) + '</span></span>' : ''; }
+
+  function showDetail(it) {
+    var det;
+    try { det = JSON.parse(B.detail(it.name)); } catch (e) { det = {}; }
+    var t = ext(it.name), h = '<div class="grab"></div>';
+    var p0 = (det.packs && det.packs[0]) || null, apk = det.apk || null;
+    var title = apk ? apk.label : (p0 ? p0.name : it.name);
+    var icon = apk ? apk.icon : (p0 && p0.icon);
+    h += '<div class="top"><div class="big t-' + t + '">' + (icon ? '<img alt="" src="' + icon + '">' : svg(t, 40)) + '</div>' +
+      '<div style="min-width:0"><h2>' + esc(title) + '</h2><div class="file">' + esc(it.name) + '</div></div></div>';
+
+    if (apk) {
+      h += '<div class="chips">' + chip('الحزمة', apk.package) + chip('الإصدار', apk.version) + chip('رقم الإصدار', apk.versionCode ? String(apk.versionCode) : '') +
+        chip('أدنى أندرويد API', apk.minSdk ? String(apk.minSdk) : '') + chip('الحجم', size(it.size)) + '</div>';
+      if (apk.invalid) h += '<div class="note">تعذرت قراءة معلومات هذا التطبيق. قد يكون الملف تالفًا.</div>';
+    } else if (p0) {
+      if (p0.description) h += '<div class="desc">' + esc(p0.description) + '</div>';
+      h += '<div class="chips">' + chip('النوع', TYPES[p0.type] || p0.type) + chip('الإصدار', p0.version) +
+        chip('أدنى إصدار للعبة', p0.minEngine) + chip('الحجم', size(it.size)) + chip('المطور', p0.authors) + '</div>';
+      if (det.packs.length > 1) {
+        h += '<div class="sec">الحزم داخل الملف (' + det.packs.length + ')</div>';
+        det.packs.forEach(function (p, i) {
+          h += '<div class="pack" style="animation-delay:' + i * 60 + 'ms"><div class="pi">' + (p.icon ? '<img alt="" src="' + p.icon + '">' : '') + '</div><div style="min-width:0"><div class="pn">' + esc(p.name) +
+            '</div><div class="pm">' + esc((TYPES[p.type] || p.type) + (p.version ? '  v' + p.version : '')) + '</div></div></div>';
+        });
+      }
+    } else {
+      h += '<div class="chips">' + chip('الحجم', size(it.size)) + '</div>';
+      h += '<div class="note">لم أجد معلومات مود ماينكرافت Bedrock داخل هذا الملف. إن كان مود Java أو ملفًا آخر فلن تفتحه ماينكرافت.</div>';
+    }
+
+    if (det.images && det.images.length) {
+      h += '<div class="sec">الصور داخل المود (' + det.images.length + ')</div><div class="gal">';
+      det.images.forEach(function (im, i) {
+        h += '<img alt="" data-i="' + i + '" style="animation-delay:' + i * 80 + 'ms' + (im.w <= 128 ? ';image-rendering:pixelated' : '') + '" src="' + im.src + '">';
+      });
+      h += '</div>';
+    }
+    h += '<button class="go" id="go">' + (t === 'apk' ? 'تثبيت التطبيق' : 'فتح في ماينكرافت') + '</button>';
+
+    var sh = $('sheet'); sh.innerHTML = h; sh.scrollTop = 0;
+    sh.querySelectorAll('.gal img').forEach(function (el) {
+      el.onclick = function () { $('vimg').src = el.src; $('viewer').classList.add('show'); };
+    });
+    $('go').onclick = function () { openMod(it); };
+    requestAnimationFrame(function () { sh.classList.add('show'); $('shade').classList.add('show'); });
   }
 
   $('add').onclick = function () { B.pick(); };
@@ -243,12 +380,14 @@
   };
   q.oninput = function () { render(false); };
 
+  window.__busy = function (on) { $('busy').classList.toggle('show', !!on); };
   window.__added = function (n) {
     load(false);
     if (n > 0) toast(n === 1 ? 'تمت إضافة المود' : 'تمت إضافة ' + n + ' مودات');
   };
   window.__openFailed = function () { toast('ماينكرافت لا تقبل هذا الملف'); };
   window.__refresh = function () { status(); };
+  window.__back = function () { if ($('sheet').classList.contains('show')) { hideSheet(); return true; } return false; };
 
   load(true);
 })();

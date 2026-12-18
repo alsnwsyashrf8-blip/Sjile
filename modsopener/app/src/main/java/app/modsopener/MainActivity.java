@@ -7,6 +7,7 @@ import android.database.Cursor;
 import android.graphics.Color;
 import android.net.Uri;
 import android.os.Bundle;
+import android.provider.Settings;
 import android.provider.OpenableColumns;
 import android.webkit.JavascriptInterface;
 import android.webkit.WebResourceRequest;
@@ -24,6 +25,10 @@ import org.json.JSONObject;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.util.ArrayList;
+import java.util.List;
 import java.io.OutputStream;
 import java.util.Arrays;
 import java.util.Comparator;
@@ -40,12 +45,22 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public String list() {
             JSONArray arr = new JSONArray();
+            final List<File> missing = new ArrayList<>();
             try {
                 File[] files = dir().listFiles();
                 if (files != null) {
                     Arrays.sort(files, Comparator.comparingLong(File::lastModified).reversed());
                     for (File f : files) {
                         JSONObject o = new JSONObject();
+                        File sf = meta(f, "sum");
+                        if (sf.exists()) {
+                            try {
+                                o = new JSONObject(new String(Files.readAllBytes(sf.toPath()), StandardCharsets.UTF_8));
+                            } catch (Exception ignored) {
+                            }
+                        } else {
+                            missing.add(f);
+                        }
                         o.put("name", f.getName());
                         o.put("size", f.length());
                         o.put("time", f.lastModified());
@@ -54,7 +69,46 @@ public class MainActivity extends Activity {
                 }
             } catch (Exception ignored) {
             }
+            if (!missing.isEmpty()) {
+                new Thread(() -> {
+                    for (File f : missing) analyze(f);
+                    runOnUiThread(() -> js("window.__added&&window.__added(0)"));
+                }).start();
+            }
             return arr.toString();
+        }
+
+        @JavascriptInterface
+        public String detail(String name) {
+            File f = new File(dir(), new File(name).getName());
+            File ff = meta(f, "full");
+            if (!ff.exists()) analyze(f);
+            try {
+                return new String(Files.readAllBytes(ff.toPath()), StandardCharsets.UTF_8);
+            } catch (Exception e) {
+                return "{}";
+            }
+        }
+
+        @JavascriptInterface
+        public String install(String name) {
+            File f = new File(dir(), new File(name).getName());
+            if (!f.exists()) return "missing";
+            if (!getPackageManager().canRequestPackageInstalls()) {
+                runOnUiThread(() -> startActivity(new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
+                        Uri.parse("package:" + getPackageName()))));
+                return "need_permission";
+            }
+            try {
+                Uri uri = FileProvider.getUriForFile(MainActivity.this, AUTH, f);
+                Intent i = new Intent(Intent.ACTION_VIEW)
+                        .setDataAndType(uri, "application/vnd.android.package-archive")
+                        .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                runOnUiThread(() -> startActivity(i));
+                return "ok";
+            } catch (Exception e) {
+                return "error";
+            }
         }
 
         @JavascriptInterface
@@ -112,7 +166,10 @@ public class MainActivity extends Activity {
 
         @JavascriptInterface
         public boolean remove(String name) {
-            return new File(dir(), new File(name).getName()).delete();
+            File f = new File(dir(), new File(name).getName());
+            meta(f, "sum").delete();
+            meta(f, "full").delete();
+            return f.delete();
         }
     }
 
@@ -159,21 +216,53 @@ public class MainActivity extends Activity {
             super.onActivityResult(rc, res, d);
             return;
         }
-        int added = 0;
+        final List<Uri> uris = new ArrayList<>();
         if (res == RESULT_OK && d != null) {
             if (d.getClipData() != null) {
                 ClipData c = d.getClipData();
-                for (int i = 0; i < c.getItemCount(); i++) {
-                    if (copy(c.getItemAt(i).getUri())) added++;
-                }
-            } else if (d.getData() != null && copy(d.getData())) {
-                added++;
+                for (int i = 0; i < c.getItemCount(); i++) uris.add(c.getItemAt(i).getUri());
+            } else if (d.getData() != null) {
+                uris.add(d.getData());
             }
         }
-        js("window.__added&&window.__added(" + added + ")");
+        if (uris.isEmpty()) {
+            js("window.__added&&window.__added(0)");
+            return;
+        }
+        js("window.__busy&&window.__busy(true)");
+        new Thread(() -> {
+            int added = 0;
+            for (Uri u : uris) {
+                File f = copy(u);
+                if (f != null) {
+                    analyze(f);
+                    added++;
+                }
+            }
+            final int n = added;
+            runOnUiThread(() -> {
+                js("window.__busy&&window.__busy(false)");
+                js("window.__added&&window.__added(" + n + ")");
+            });
+        }).start();
     }
 
-    private boolean copy(Uri src) {
+    private File meta(File f, String kind) {
+        File d = new File(getFilesDir(), "meta");
+        d.mkdirs();
+        return new File(d, f.getName() + "." + kind + ".json");
+    }
+
+    private void analyze(File f) {
+        JSONObject[] r = new ModReader(this).read(f);
+        try {
+            Files.write(meta(f, "sum").toPath(), r[0].toString().getBytes(StandardCharsets.UTF_8));
+            Files.write(meta(f, "full").toPath(), r[1].toString().getBytes(StandardCharsets.UTF_8));
+        } catch (Exception ignored) {
+        }
+    }
+
+    private File copy(Uri src) {
         try {
             String name = fixName(displayName(src));
             File out = unique(new File(dir(), name));
@@ -183,9 +272,9 @@ public class MainActivity extends Activity {
                 int n;
                 while ((n = in.read(buf)) > 0) os.write(buf, 0, n);
             }
-            return true;
+            return out;
         } catch (Exception e) {
-            return false;
+            return null;
         }
     }
 
@@ -204,7 +293,7 @@ public class MainActivity extends Activity {
     private String fixName(String n) {
         n = n.replaceAll("[\\\\/:*?\"<>|]", "_");
         String l = n.toLowerCase(Locale.ROOT);
-        if (l.endsWith(".mcaddon") || l.endsWith(".mcpack") || l.endsWith(".mcworld") || l.endsWith(".mctemplate"))
+        if (l.endsWith(".mcaddon") || l.endsWith(".mcpack") || l.endsWith(".mcworld") || l.endsWith(".mctemplate") || l.endsWith(".apk"))
             return n;
         int dot = n.lastIndexOf('.');
         return (dot > 0 ? n.substring(0, dot) : n) + ".mcaddon";
@@ -223,7 +312,9 @@ public class MainActivity extends Activity {
 
     @Override
     public void onBackPressed() {
-        finish();
+        wv.evaluateJavascript("(function(){return window.__back?window.__back():false})()", v -> {
+            if (!"true".equals(v)) finish();
+        });
     }
 
     @Override
