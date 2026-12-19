@@ -46,7 +46,7 @@ class CurseForge {
         c.setConnectTimeout(15000);
         c.setReadTimeout(30000);
         c.setRequestProperty("Accept", "application/json");
-        if (url.startsWith(BASE)) c.setRequestProperty("x-api-key", key);
+        if (url.startsWith(BASE) || url.contains("forgecdn.net")) c.setRequestProperty("x-api-key", key);
         return c;
     }
 
