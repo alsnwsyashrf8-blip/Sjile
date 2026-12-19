@@ -559,7 +559,7 @@
     var id = rid();
     pend[id] = function (r) {
       if (r.ok) { err.textContent = ''; $('keyin').value = ''; net.init = false; enterNet(); toast('تم ربط CurseForge'); }
-      else { if (r.err === 'auth') B.cfSetKey(''); err.textContent = errMsg(r.err); }
+      else { if (r.err === 'auth') B.cfSetKey(''); err.textContent = errMsg(r.err) + (r.code ? ' (رمز ' + r.code + ')' : '') + (r.detail ? ' — ' + r.detail : '') + ' — طول المفتاح المُدخل ' + v.replace(/[^\x21-\x7E]/g, '').length + ' حرفًا'; }
     };
     B.cfClasses(id);
   };
@@ -580,7 +580,7 @@
         };
         cats.appendChild(b);
       });
-      if (!r.ok) { showNetError(r.err); return; }
+      if (!r.ok) { showNetError(r.err, r); return; }
       runSearch(true);
     };
     B.cfClasses(id);
@@ -590,8 +590,8 @@
   $('nq').oninput = function () { clearTimeout(timer); timer = setTimeout(function () { net.q = $('nq').value; runSearch(true); }, 550); };
 
   function skeleton() { var h = ''; for (var i = 0; i < 5; i++) h += '<div class="skel"></div>'; return h; }
-  function showNetError(e) {
-    $('nlist').innerHTML = '<div class="empty"><div class="box">' + svg('mcaddon', 40) + '</div><p>' + errMsg(e) + '</p></div>';
+  function showNetError(e, r) {
+    $('nlist').innerHTML = '<div class="empty"><div class="box">' + svg('mcaddon', 40) + '</div><p>' + errMsg(e) + (r && r.code ? ' (رمز ' + r.code + ')' : '') + '</p>' + (r && r.detail ? '<p dir="ltr" style="font-size:12px">' + esc(r.detail) + '</p>' : '') + '</div>';
   }
 
   function runSearch(reset) {
@@ -599,7 +599,7 @@
     var my = ++net.token, id = rid();
     pend[id] = function (r) {
       if (my !== net.token) return;
-      if (!r.ok) { if (reset) showNetError(r.err); else toast(errMsg(r.err)); return; }
+      if (!r.ok) { if (reset) showNetError(r.err, r); else toast(errMsg(r.err)); return; }
       net.total = r.total; net.items = net.items.concat(r.data); net.page = r.page;
       renderNet(reset);
     };

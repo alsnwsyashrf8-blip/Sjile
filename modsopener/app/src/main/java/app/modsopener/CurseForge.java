@@ -22,10 +22,12 @@ class CurseForge {
 
     static class HttpError extends IOException {
         final int code;
+        final String body;
 
-        HttpError(int code) {
+        HttpError(int code, String body) {
             super("HTTP " + code);
             this.code = code;
+            this.body = body == null ? "" : body;
         }
     }
 
@@ -46,15 +48,27 @@ class CurseForge {
         c.setConnectTimeout(15000);
         c.setReadTimeout(30000);
         c.setRequestProperty("Accept", "application/json");
+        c.setRequestProperty("User-Agent", "ModVault/1.0 (Android)");
         if (url.startsWith(BASE) || url.contains("forgecdn.net")) c.setRequestProperty("x-api-key", key);
         return c;
+    }
+
+    private static String errorBody(HttpURLConnection c) {
+        try (InputStream in = c.getErrorStream()) {
+            if (in == null) return "";
+            byte[] b = new byte[300];
+            int n = in.read(b);
+            return n > 0 ? new String(b, 0, n, StandardCharsets.UTF_8).replaceAll("\\s+", " ") : "";
+        } catch (Exception e) {
+            return "";
+        }
     }
 
     JSONObject get(String path) throws Exception {
         HttpURLConnection c = open(BASE + path);
         try {
             int code = c.getResponseCode();
-            if (code != 200) throw new HttpError(code);
+            if (code != 200) throw new HttpError(code, errorBody(c));
             try (InputStream in = c.getInputStream()) {
                 ByteArrayOutputStream out = new ByteArrayOutputStream();
                 byte[] b = new byte[16384];
@@ -170,7 +184,7 @@ class CurseForge {
         try {
             c.setInstanceFollowRedirects(true);
             int code = c.getResponseCode();
-            if (code != 200) throw new HttpError(code);
+            if (code != 200) throw new HttpError(code, errorBody(c));
             long total = c.getContentLengthLong();
             try (InputStream in = c.getInputStream(); OutputStream os = new FileOutputStream(out)) {
                 byte[] b = new byte[65536];

@@ -56,11 +56,26 @@ public class MainActivity extends Activity {
 
     private String failure(Exception e) {
         String err = "net";
+        int code = 0;
+        String detail = "";
         if (e instanceof CurseForge.HttpError) {
-            int c = ((CurseForge.HttpError) e).code;
-            err = (c == 401 || c == 403) ? "auth" : (c == 429 ? "limit" : "http");
+            CurseForge.HttpError h = (CurseForge.HttpError) e;
+            code = h.code;
+            detail = h.body;
+            err = (code == 401 || code == 403) ? "auth" : (code == 429 ? "limit" : "http");
+        } else if (e.getMessage() != null) {
+            detail = e.getMessage();
         }
-        return "{\"ok\":false,\"err\":\"" + err + "\"}";
+        try {
+            JSONObject o = new JSONObject();
+            o.put("ok", false);
+            o.put("err", err);
+            o.put("code", code);
+            o.put("detail", detail.length() > 160 ? detail.substring(0, 160) : detail);
+            return o.toString();
+        } catch (Exception x) {
+            return "{\"ok\":false,\"err\":\"net\"}";
+        }
     }
 
     public class Bridge {
@@ -155,7 +170,7 @@ public class MainActivity extends Activity {
 
         @JavascriptInterface
         public void cfSetKey(String key) {
-            prefs().edit().putString("cf_key", key == null ? "" : key.trim()).remove("cf_game").apply();
+            prefs().edit().putString("cf_key", key == null ? "" : key.replaceAll("[^\\x21-\\x7E]", "")).remove("cf_game").apply();
         }
 
         @JavascriptInterface
