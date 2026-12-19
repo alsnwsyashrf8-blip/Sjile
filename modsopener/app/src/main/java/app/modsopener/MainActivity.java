@@ -3,6 +3,7 @@ package app.modsopener;
 import android.app.Activity;
 import android.content.ClipData;
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.database.Cursor;
 import android.graphics.Color;
 import android.net.Uri;
@@ -33,6 +34,8 @@ import java.io.OutputStream;
 import java.util.Arrays;
 import java.util.Comparator;
 import java.util.Locale;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 
 public class MainActivity extends Activity {
     private static final String HOST = "appassets.androidplatform.net";
@@ -40,6 +43,25 @@ public class MainActivity extends Activity {
     private static final String AUTH = "app.modsopener.files";
     private static final int RC_PICK = 1;
     private WebView wv;
+    private final ExecutorService pool = Executors.newFixedThreadPool(3);
+
+    private SharedPreferences prefs() {
+        return getSharedPreferences("modvault", MODE_PRIVATE);
+    }
+
+    private void reply(String fn, String id, String json) {
+        final String code = "window." + fn + "&&window." + fn + "(" + JSONObject.quote(id) + "," + json + ")";
+        runOnUiThread(() -> js(code));
+    }
+
+    private String failure(Exception e) {
+        String err = "net";
+        if (e instanceof CurseForge.HttpError) {
+            int c = ((CurseForge.HttpError) e).code;
+            err = (c == 401 || c == 403) ? "auth" : (c == 429 ? "limit" : "http");
+        }
+        return "{\"ok\":false,\"err\":\"" + err + "\"}";
+    }
 
     public class Bridge {
         @JavascriptInterface
@@ -122,6 +144,79 @@ public class MainActivity extends Activity {
                     startActivityForResult(i, RC_PICK);
                 } catch (Exception e) {
                     js("window.__added&&window.__added(0)");
+                }
+            });
+        }
+
+        @JavascriptInterface
+        public boolean cfHasKey() {
+            return !prefs().getString("cf_key", "").isEmpty();
+        }
+
+        @JavascriptInterface
+        public void cfSetKey(String key) {
+            prefs().edit().putString("cf_key", key == null ? "" : key.trim()).remove("cf_game").apply();
+        }
+
+        @JavascriptInterface
+        public void openUrl(String url) {
+            if (url == null || !url.startsWith("https://")) return;
+            runOnUiThread(() -> {
+                try {
+                    startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url)));
+                } catch (Exception ignored) {
+                }
+            });
+        }
+
+        @JavascriptInterface
+        public void cfClasses(final String id) {
+            pool.execute(() -> {
+                try {
+                    CurseForge cf = new CurseForge(prefs().getString("cf_key", ""), prefs());
+                    JSONObject r = new JSONObject();
+                    r.put("ok", true);
+                    r.put("data", cf.classes());
+                    reply("__cf", id, r.toString());
+                } catch (Exception e) {
+                    reply("__cf", id, failure(e));
+                }
+            });
+        }
+
+        @JavascriptInterface
+        public void cfSearch(final String id, final String q, final int classId, final int page) {
+            pool.execute(() -> {
+                try {
+                    CurseForge cf = new CurseForge(prefs().getString("cf_key", ""), prefs());
+                    JSONObject r = cf.search(q, classId, page);
+                    r.put("ok", true);
+                    reply("__cf", id, r.toString());
+                } catch (Exception e) {
+                    reply("__cf", id, failure(e));
+                }
+            });
+        }
+
+        @JavascriptInterface
+        public void cfDownload(final String id, final long modId, final long fileId, final String url, final String fileName) {
+            pool.execute(() -> {
+                try {
+                    CurseForge cf = new CurseForge(prefs().getString("cf_key", ""), prefs());
+                    String u = url;
+                    if (u == null || u.isEmpty()) u = cf.downloadUrl(modId, fileId);
+                    File out = unique(new File(dir(), fixName(fileName == null || fileName.isEmpty() ? "mod.mcaddon" : fileName)));
+                    cf.download(u, out, pct -> reply("__cfp", id, String.valueOf(pct)));
+                    analyze(out);
+                    reply("__cfd", id, "{\"ok\":true}");
+                    runOnUiThread(() -> js("window.__added&&window.__added(1)"));
+                } catch (Exception e) {
+                    String err = "net";
+                    if (e instanceof CurseForge.HttpError) {
+                        int c = ((CurseForge.HttpError) e).code;
+                        err = c == 403 ? "blocked" : (c == 401 ? "auth" : "http");
+                    }
+                    reply("__cfd", id, "{\"ok\":false,\"err\":\"" + err + "\"}");
                 }
             });
         }

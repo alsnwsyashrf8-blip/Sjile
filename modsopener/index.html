@@ -177,6 +177,40 @@
   .viewer img { max-width: 94%; max-height: 90%; border-radius: 24px; box-shadow: 0 0 0 1.5px rgba(255,255,255,.3), 0 20px 60px rgba(0,0,0,.6); animation: zoom .4s cubic-bezier(.2,.9,.3,1.1) both; }
   @keyframes zoom { from { transform: scale(.85); opacity: 0; } }
 
+  /* tabs */
+  .tabs { position: relative; display: grid; grid-template-columns: 1fr 1fr; margin-top: 16px; padding: 4px; border-radius: 22px; animation: rise .7s .1s both; }
+  .tabs button { position: relative; z-index: 2; padding: 11px 6px; font-size: 14px; font-weight: 700; border-radius: 18px; color: var(--dim); transition: color .3s; }
+  .tabs button.on { color: #fff; }
+  .knob { position: absolute; z-index: 1; top: 4px; bottom: 4px; width: calc(50% - 4px); right: 4px; border-radius: 18px; transition: right .5s cubic-bezier(.3,1.3,.5,1);
+    background: linear-gradient(145deg, rgba(124,245,154,.55), rgba(37,180,87,.28)); box-shadow: inset 0 1.5px 0 rgba(255,255,255,.65), 0 6px 18px rgba(37,180,87,.35); }
+  .tabs.net .knob { right: 50%; }
+  .view { flex: 1; display: flex; flex-direction: column; min-height: 0; animation: fade .4s both; }
+  .view[hidden] { display: none; }
+  .view .actions:first-child { margin-top: 16px; }
+  .nimg { image-rendering: auto !important; }
+  .cats { display: flex; gap: 8px; overflow-x: auto; margin: 12px -18px 4px; padding: 4px 18px 8px; scrollbar-width: none; }
+  .cats::-webkit-scrollbar { display: none; }
+  .cat { flex: none; padding: 8px 16px; border-radius: 16px; font-size: 13.5px; font-weight: 600; color: var(--dim);
+    background: rgba(255,255,255,.10); box-shadow: inset 0 1px 0 rgba(255,255,255,.3); transition: all .3s; }
+  .cat.on { color: #fff; background: linear-gradient(145deg, rgba(124,245,154,.55), rgba(37,180,87,.3)); box-shadow: inset 0 1.5px 0 rgba(255,255,255,.65), 0 6px 16px rgba(37,180,87,.3); }
+  .keybox { margin-top: 18px; padding: 20px 18px; border-radius: 28px; position: relative; animation: rise .6s both; }
+  .keybox h3 { margin: 0 0 10px; font-size: 17px; }
+  .keybox p, .keybox ol { font-size: 14px; line-height: 1.9; color: rgba(244,251,246,.85); margin: 6px 0; padding-inline-start: 20px; }
+  .keybox input { width: 100%; margin: 14px 0 10px; padding: 14px 16px; border-radius: 18px; border: 0; color: var(--text); font: inherit; font-size: 14px; outline: none; direction: ltr;
+    background: rgba(255,255,255,.12); box-shadow: inset 0 1.5px 0 rgba(255,255,255,.3); }
+  .keybox .row { display: flex; gap: 10px; }
+  .keybox .row button { flex: 1; padding: 14px; border-radius: 18px; font-weight: 700; font-size: 14.5px; background: rgba(255,255,255,.14); box-shadow: inset 0 1.5px 0 rgba(255,255,255,.4); transition: transform .2s cubic-bezier(.3,1.6,.5,1); }
+  .keybox .row button.main { background: linear-gradient(145deg, rgba(124,245,154,.65), rgba(37,180,87,.35)); text-shadow: 0 1px 6px rgba(0,60,20,.5); }
+  .keybox .row button:active { transform: scale(.94); }
+  .keybox .err { color: #ffb3b3; font-size: 13px; min-height: 18px; }
+  .linkbtn { margin: 2px 4px 0; font-size: 12.5px; color: var(--dim); text-decoration: underline; align-self: flex-start; }
+  .more { display: block; width: 100%; padding: 14px; margin: 2px 0 10px; border-radius: 20px; font-weight: 700; background: rgba(255,255,255,.12); box-shadow: inset 0 1.5px 0 rgba(255,255,255,.35); }
+  .dl { min-width: 74px; }
+  .stat { font-size: 12px; color: var(--dim); margin-top: 5px; display: flex; gap: 10px; }
+  .sum { font-size: 12.5px; color: rgba(244,251,246,.72); margin-top: 5px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; line-height: 1.55; }
+  .skel { height: 86px; border-radius: 26px; margin-bottom: 12px; background: linear-gradient(100deg, rgba(255,255,255,.06) 30%, rgba(255,255,255,.16) 50%, rgba(255,255,255,.06) 70%); background-size: 200% 100%; animation: shine 1.3s linear infinite; }
+  @keyframes shine { to { background-position: -200% 0; } }
+
   #toast { position: fixed; left: 50%; bottom: max(28px, env(safe-area-inset-bottom)); transform: translate(-50%, 110px); z-index: 10;
     padding: 13px 22px; border-radius: 22px; font-size: 14px; font-weight: 600; max-width: 88vw; text-align: center; opacity: 0;
     transition: transform .55s cubic-bezier(.2,.9,.3,1.2), opacity .3s; }
@@ -199,6 +233,13 @@
     </div>
   </header>
 
+  <div class="tabs glass" id="tabs">
+    <span class="knob"></span>
+    <button id="tabLib" class="on">مكتبتي</button>
+    <button id="tabNet">بحث عبر الإنترنت</button>
+  </div>
+
+  <section class="view" id="viewLib">
   <div class="actions">
     <button class="btn add" id="add">
       <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
@@ -217,6 +258,34 @@
 
   <div class="head"><span>مكتبتك</span><span id="count">0</span></div>
   <div class="list" id="list"></div>
+  </section>
+
+  <section class="view" id="viewNet" hidden>
+    <div class="keybox glass" id="keybox" hidden>
+      <h3>ربط البحث بـ CurseForge</h3>
+      <p>البحث عبر الإنترنت يحتاج مفتاحًا مجانيًا تنشئه مرة واحدة:</p>
+      <ol>
+        <li>افتح موقع CurseForge للمطورين وسجّل الدخول</li>
+        <li>أنشئ مفتاح API وانسخه</li>
+        <li>الصقه في الخانة أدناه</li>
+      </ol>
+      <input id="keyin" type="text" placeholder="الصق المفتاح هنا" autocomplete="off" autocapitalize="off" spellcheck="false">
+      <div class="err" id="keyerr"></div>
+      <div class="row">
+        <button id="keysite">فتح الموقع</button>
+        <button id="keysave" class="main">حفظ</button>
+      </div>
+    </div>
+    <div id="netmain" style="display:flex;flex-direction:column;min-height:0;flex:1" hidden>
+      <div class="search" style="margin-top:16px">
+        <input id="nq" type="search" placeholder="ابحث عن إضافات وخرائط وتكستشر">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      </div>
+      <div class="cats" id="cats"></div>
+      <div class="list" id="nlist"></div>
+      <button class="linkbtn" id="rekey">تغيير المفتاح</button>
+    </div>
+  </section>
 </div>
 
 <div class="busy" id="busy"><div class="spin"></div><div>جاري قراءة المود</div></div>
@@ -237,6 +306,18 @@
       { name: 'Unknown.mcaddon', size: 1230, time: Date.now() - 96400e3, kind: 'unknown', images: 0 }
     ];
     B = {
+      cfHasKey: function () { return true; },
+      cfSetKey: function () {},
+      openUrl: function () {},
+      cfClasses: function (id) { setTimeout(function () { window.__cf(id, { ok: true, data: [{ id: 1, name: 'إضافات' }, { id: 2, name: 'خرائط' }, { id: 3, name: 'حزم تكستشر' }] }); }, 300); },
+      cfSearch: function (id, q, c, p) {
+        setTimeout(function () {
+          var names = ['Dragon Rider', 'Realistic Textures', 'Furniture Plus', 'Zombie Apocalypse', 'Super Cars', 'Magic Wands'], d = [];
+          for (var i = 0; i < 6; i++) d.push({ id: p * 10 + i + 1, name: names[i] + (p ? ' ' + (p + 1) : ''), summary: 'يضيف محتوى جديدًا إلى اللعبة مع إعدادات وأصوات ومؤثرات مميزة تعمل على Bedrock.', downloads: 120000 * (6 - i) + 345, icon: px(['#7a2fd1', '#2f8fd1', '#d15a2f', '#2fd18a', '#d12f6b', '#d1b42f'][i]), author: 'Studio' + i, web: 'https://www.curseforge.com/', file: { id: 9 + i, name: 'pack' + i + '.mcaddon', size: 3200000, url: i === 3 ? '' : 'https://x' }, shots: [px('#335'), px('#533')] });
+          window.__cf(id, { ok: true, total: 14, page: p, data: d });
+        }, 600);
+      },
+      cfDownload: function (id) { var n = 0, t = setInterval(function () { n += 20; window.__cfp(id, n); if (n >= 100) { clearInterval(t); window.__cfd(id, { ok: true }); } }, 250); },
       list: function () { return JSON.stringify(store); },
       pick: function () { setTimeout(function () { window.__added(0); }, 100); },
       installed: function () { return true; },
@@ -437,6 +518,170 @@
   window.__openFailed = function () { toast('ماينكرافت لا تقبل هذا الملف'); };
   window.__refresh = function () { status(); };
   window.__back = function () { if ($('sheet').classList.contains('show')) { hideSheet(); return true; } return false; };
+
+  // ======================= online search (CurseForge) =======================
+  var net = { init: false, cls: 0, q: '', page: 0, total: 0, items: [], seq: 0, token: 0, dls: {} };
+  var pend = {}, prog = {};
+  window.__cf = function (id, r) { var cb = pend[id]; delete pend[id]; if (cb) cb(r); };
+  window.__cfp = function (id, pct) { var cb = prog[id]; if (cb) cb(pct); };
+  window.__cfd = function (id, r) { var cb = pend[id]; delete pend[id]; delete prog[id]; if (cb) cb(r); };
+  function rid() { return 'r' + (++net.seq); }
+
+  function errMsg(e) {
+    return { auth: 'المفتاح غير صالح أو غير مفعّل', limit: 'تم تجاوز عدد الطلبات، حاول بعد قليل', net: 'تعذر الاتصال بالإنترنت', http: 'حدث خطأ من الخادم' }[e] || 'حدث خطأ غير متوقع';
+  }
+  function num(n) { return n >= 1e6 ? (n / 1e6).toFixed(1) + 'M' : n >= 1e3 ? (n / 1e3).toFixed(1) + 'K' : String(n); }
+
+  function setTab(t) {
+    $('tabs').classList.toggle('net', t === 'net');
+    $('tabLib').classList.toggle('on', t === 'lib');
+    $('tabNet').classList.toggle('on', t === 'net');
+    $('viewLib').hidden = t !== 'lib';
+    $('viewNet').hidden = t !== 'net';
+    if (t === 'net') enterNet(); else load(false);
+  }
+  $('tabLib').onclick = function () { setTab('lib'); };
+  $('tabNet').onclick = function () { setTab('net'); };
+
+  function enterNet() {
+    var has = B.cfHasKey();
+    $('keybox').hidden = has; $('netmain').hidden = !has;
+    if (!has) { net.init = false; return; }
+    if (!net.init) { net.init = true; loadClasses(); }
+  }
+
+  $('keysite').onclick = function () { B.openUrl('https://console.curseforge.com/'); };
+  $('keysave').onclick = function () {
+    var v = $('keyin').value.trim(), err = $('keyerr');
+    if (!v) { err.textContent = 'الصق المفتاح أولًا'; return; }
+    err.textContent = 'جاري التحقق';
+    B.cfSetKey(v);
+    var id = rid();
+    pend[id] = function (r) {
+      if (r.ok) { err.textContent = ''; $('keyin').value = ''; net.init = false; enterNet(); toast('تم ربط CurseForge'); }
+      else { if (r.err === 'auth') B.cfSetKey(''); err.textContent = errMsg(r.err); }
+    };
+    B.cfClasses(id);
+  };
+  $('rekey').onclick = function () { B.cfSetKey(''); net.init = false; enterNet(); };
+
+  function loadClasses() {
+    var cats = $('cats'); cats.innerHTML = '';
+    var id = rid();
+    pend[id] = function (r) {
+      var list = [{ id: 0, name: 'الكل' }].concat(r.ok ? r.data : []);
+      list.forEach(function (c) {
+        var b = document.createElement('button');
+        b.className = 'cat' + (c.id === net.cls ? ' on' : ''); b.textContent = c.name;
+        b.onclick = function () {
+          net.cls = c.id;
+          cats.querySelectorAll('.cat').forEach(function (x) { x.classList.remove('on'); }); b.classList.add('on');
+          runSearch(true);
+        };
+        cats.appendChild(b);
+      });
+      if (!r.ok) { showNetError(r.err); return; }
+      runSearch(true);
+    };
+    B.cfClasses(id);
+  }
+
+  var timer;
+  $('nq').oninput = function () { clearTimeout(timer); timer = setTimeout(function () { net.q = $('nq').value; runSearch(true); }, 550); };
+
+  function skeleton() { var h = ''; for (var i = 0; i < 5; i++) h += '<div class="skel"></div>'; return h; }
+  function showNetError(e) {
+    $('nlist').innerHTML = '<div class="empty"><div class="box">' + svg('mcaddon', 40) + '</div><p>' + errMsg(e) + '</p></div>';
+  }
+
+  function runSearch(reset) {
+    if (reset) { net.page = 0; net.items = []; $('nlist').innerHTML = skeleton(); }
+    var my = ++net.token, id = rid();
+    pend[id] = function (r) {
+      if (my !== net.token) return;
+      if (!r.ok) { if (reset) showNetError(r.err); else toast(errMsg(r.err)); return; }
+      net.total = r.total; net.items = net.items.concat(r.data); net.page = r.page;
+      renderNet(reset);
+    };
+    B.cfSearch(id, net.q, net.cls, net.page);
+  }
+
+  function renderNet(fresh) {
+    var box = $('nlist'), prev = box.scrollTop;
+    box.innerHTML = '';
+    if (!net.items.length) {
+      box.innerHTML = '<div class="empty"><div class="box">' + svg('mcaddon', 40) + '</div><p>لا توجد نتائج</p></div>'; return;
+    }
+    net.items.forEach(function (m, idx) {
+      var d = document.createElement('div');
+      d.className = 'item'; d.style.animationDelay = (fresh ? Math.min(idx, 8) * 60 : 0) + 'ms';
+      d.innerHTML = '<div class="ico t-mcaddon">' + (m.icon ? '<img class="nimg" alt="" loading="lazy" src="' + esc(m.icon) + '">' : svg('mcaddon', 24)) + '</div>' +
+        '<div class="info"><div class="name"></div><div class="stat"><span class="a"></span><span dir="ltr">' + num(m.downloads) + ' تحميل</span></div><div class="sum"></div></div>' +
+        '<button class="open dl"></button>';
+      d.querySelector('.name').textContent = m.name;
+      d.querySelector('.a').textContent = m.author;
+      d.querySelector('.sum').textContent = m.summary;
+      var btn = d.querySelector('.dl'); btn.setAttribute('data-m', m.id); setBtn(btn, m);
+      d.onclick = function () { showNetDetail(m); };
+      btn.onclick = function (e) { e.stopPropagation(); download(m, btn); };
+      box.appendChild(d);
+    });
+    if (net.items.length < net.total) {
+      var more = document.createElement('button');
+      more.className = 'more'; more.textContent = 'عرض المزيد';
+      more.onclick = function () { net.page++; more.textContent = 'جاري التحميل'; runSearch(false); };
+      box.appendChild(more);
+    }
+    if (!fresh) box.scrollTop = prev;
+  }
+
+  function setBtn(btn, m) {
+    var st = net.dls[m.id];
+    btn.textContent = !m.file ? 'عرض' : st === 'done' ? 'تم' : typeof st === 'number' ? st + '%' : 'تحميل';
+  }
+
+  function download(m, btn) {
+    if (!m.file) { B.openUrl(m.web); return; }
+    if (typeof net.dls[m.id] === 'number') return;
+    net.dls[m.id] = 0; refreshBtns(m);
+    var id = rid();
+    prog[id] = function (p) { net.dls[m.id] = p; refreshBtns(m); };
+    pend[id] = function (r) {
+      if (r.ok) { net.dls[m.id] = 'done'; toast('تمت إضافة المود إلى مكتبتك'); }
+      else {
+        delete net.dls[m.id];
+        if (r.err === 'blocked') { toast('صاحب المود لا يسمح بالتحميل خارج CurseForge، سأفتح صفحته'); setTimeout(function () { B.openUrl(m.web); }, 1200); }
+        else toast(errMsg(r.err));
+      }
+      refreshBtns(m);
+    };
+    B.cfDownload(id, m.id, m.file.id, m.file.url || '', m.file.name || '');
+  }
+  function refreshBtns(m) {
+    document.querySelectorAll('.dl[data-m="' + m.id + '"]').forEach(function (b) { setBtn(b, m); });
+  }
+
+  function showNetDetail(m) {
+    var h = '<div class="grab"></div><div class="top"><div class="big t-mcaddon">' + (m.icon ? '<img class="nimg" alt="" src="' + esc(m.icon) + '">' : svg('mcaddon', 40)) +
+      '</div><div style="min-width:0"><h2></h2><div class="file" style="direction:rtl;text-align:right"></div></div></div>';
+    h += '<div class="desc"></div><div class="chips">' + chip('التحميلات', num(m.downloads)) +
+      (m.file ? chip('الملف', m.file.name) + chip('الحجم', size(m.file.size)) : '') + '</div>';
+    if (m.shots && m.shots.length) {
+      h += '<div class="sec">الصور (' + m.shots.length + ')</div><div class="gal">';
+      m.shots.forEach(function (u, i) { h += '<img class="nimg" alt="" style="animation-delay:' + i * 80 + 'ms" src="' + esc(u) + '">'; });
+      h += '</div>';
+    }
+    h += '<button class="go dl" data-m="' + m.id + '" id="go"></button>';
+    var sh = $('sheet'); sh.innerHTML = h; sh.scrollTop = 0;
+    sh.querySelector('h2').textContent = m.name;
+    sh.querySelector('.file').textContent = m.author ? 'بواسطة ' + m.author : '';
+    sh.querySelector('.desc').textContent = m.summary;
+    var go = $('go'); setBtn(go, m);
+    if (!m.file || net.dls[m.id] === undefined) go.textContent = m.file ? 'تحميل إلى المكتبة' : 'فتح في CurseForge';
+    go.onclick = function () { download(m, go); };
+    sh.querySelectorAll('.gal img').forEach(function (el) { el.onclick = function () { $('vimg').src = el.src; $('viewer').classList.add('show'); }; });
+    requestAnimationFrame(function () { sh.classList.add('show'); $('shade').classList.add('show'); });
+  }
 
   load(true);
 })();
